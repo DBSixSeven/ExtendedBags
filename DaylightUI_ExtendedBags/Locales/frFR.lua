@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("frFR", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "Associez des catégories d'objets Blizzard, des emplacements d'armure et des ensembles d'équipement à vos groupes de sacs personnalisés DaylightUI pour un tri automatique.",
+    GROUP_GENERAL = "Général",
+    OPT_ENABLE = "Activer le tri par catégorie Blizzard",
+    OPT_ENABLE_DESC = "Trie automatiquement les objets dans vos groupes de sacs personnalisés selon les catégories Blizzard, emplacements d'armure et ensembles d'équipement associés.",
+    OPT_MATCH_MODE = "Lorsqu'un groupe a aussi une recherche",
+    OPT_MATCH_MODE_DESC = "Choisissez comment les règles Blizzard associées interagissent avec le filtre de recherche du groupe.",
+    OPT_MODE_OR = "Recherche OU règle Blizzard",
+    OPT_MODE_EMPTY_ONLY = "Seulement si la recherche est vide",
+    OPT_HOWTO_GROUP = "Mode d'emploi",
+    OPT_HOWTO_TEXT = "Ouvrez Sacs > Catégories et cliquez sur le bouton Type Blizzard sur la ligne d'un groupe personnalisé.",
+    BTN_NONE = "Type Blizzard",
+    BTN_COUNT = "%d types",
+    TIP_TITLE = "Catégories Blizzard",
+    TIP_DESC = "Cliquez pour associer des catégories d'objets Blizzard, emplacements d'armure ou ensembles d'équipement pour le tri automatique.",
+    TIP_ATTACHED = "Associées :",
+    TIP_NONE = "Aucune associée.",
+    MENU_CLEAR = "Effacer les catégories associées",
+    HDR_EQSETS = "Ensembles d'équipement",
+    EQSET_ANY = "Tout ensemble d'équipement",
+    HDR_ARMOR_SLOTS = "Emplacements d'armure",
+    HDR_ITEM_CLASSES = "Catégories Blizzard",
+    PREFIX_SLOT = "Emplacement",
+    PREFIX_SET = "Ensemble",
+})

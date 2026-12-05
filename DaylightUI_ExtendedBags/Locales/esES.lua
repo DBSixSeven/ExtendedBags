@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("esES", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "Asocia categorías de objetos de Blizzard, ranuras de armadura y conjuntos de equipo a tus grupos personalizados de bolsas de DaylightUI para ordenarlos automáticamente.",
+    GROUP_GENERAL = "General",
+    OPT_ENABLE = "Activar ordenación por categoría de Blizzard",
+    OPT_ENABLE_DESC = "Ordena objetos automáticamente en tus grupos personalizados según las categorías de Blizzard, ranuras de armadura y conjuntos de equipo asociados.",
+    OPT_MATCH_MODE = "Cuando un grupo también tiene búsqueda",
+    OPT_MATCH_MODE_DESC = "Elige cómo interactúan las reglas de Blizzard asociadas con el filtro de búsqueda de un grupo personalizado.",
+    OPT_MODE_OR = "Coincidir búsqueda O regla Blizzard",
+    OPT_MODE_EMPTY_ONLY = "Solo cuando la búsqueda esté vacía",
+    OPT_HOWTO_GROUP = "Cómo usar",
+    OPT_HOWTO_TEXT = "Abre Bolsas > Categorías y haz clic en el botón de tipo de Blizzard en cualquier fila de grupo personalizado.",
+    BTN_NONE = "Tipo Blizzard",
+    BTN_COUNT = "%d tipos",
+    TIP_TITLE = "Categorías de Blizzard",
+    TIP_DESC = "Haz clic para asociar categorías de objetos de Blizzard, ranuras de armadura o conjuntos de equipo para ordenación automática.",
+    TIP_ATTACHED = "Asociadas:",
+    TIP_NONE = "Ninguna asociada.",
+    MENU_CLEAR = "Limpiar categorías asociadas",
+    HDR_EQSETS = "Conjuntos de equipo",
+    EQSET_ANY = "Cualquier conjunto de equipo",
+    HDR_ARMOR_SLOTS = "Ranuras de armadura",
+    HDR_ITEM_CLASSES = "Categorías de Blizzard",
+    PREFIX_SLOT = "Ranura",
+    PREFIX_SET = "Conjunto",
+})

@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("itIT", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "Associa categorie oggetti di Blizzard, slot armatura e set equipaggiamento ai tuoi gruppi personalizzati delle borse di DaylightUI per l'ordinamento automatico.",
+    GROUP_GENERAL = "Generale",
+    OPT_ENABLE = "Abilita ordinamento per categoria Blizzard",
+    OPT_ENABLE_DESC = "Ordina automaticamente gli oggetti nei tuoi gruppi personalizzati in base a categorie Blizzard, slot armatura e set equipaggiamento associati.",
+    OPT_MATCH_MODE = "Quando un gruppo ha anche una ricerca",
+    OPT_MATCH_MODE_DESC = "Scegli come le regole Blizzard associate interagiscono con il filtro di ricerca di un gruppo personalizzato.",
+    OPT_MODE_OR = "Ricerca O regola Blizzard",
+    OPT_MODE_EMPTY_ONLY = "Solo quando la ricerca è vuota",
+    OPT_HOWTO_GROUP = "Come usare",
+    OPT_HOWTO_TEXT = "Apri Borse > Categorie e clicca sul pulsante Tipo Blizzard su qualsiasi riga di gruppo personalizzato.",
+    BTN_NONE = "Tipo Blizzard",
+    BTN_COUNT = "%d tipi",
+    TIP_TITLE = "Categorie Blizzard",
+    TIP_DESC = "Clicca per associare categorie oggetti di Blizzard, slot armatura o set equipaggiamento per l'ordinamento automatico.",
+    TIP_ATTACHED = "Associate:",
+    TIP_NONE = "Nessuna associata.",
+    MENU_CLEAR = "Cancella categorie associate",
+    HDR_EQSETS = "Set equipaggiamento",
+    EQSET_ANY = "Qualsiasi set equipaggiamento",
+    HDR_ARMOR_SLOTS = "Slot armatura",
+    HDR_ITEM_CLASSES = "Categorie Blizzard",
+    PREFIX_SLOT = "Slot",
+    PREFIX_SET = "Set",
+})

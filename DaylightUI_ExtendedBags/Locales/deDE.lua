@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("deDE", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "Ordne benutzerdefinierten DaylightUI-Taschengruppen Blizzard-Gegenstandskategorien, Rüstungsplätze und Ausrüstungssets zur automatischen Sortierung zu.",
+    GROUP_GENERAL = "Allgemein",
+    OPT_ENABLE = "Blizzard-Kategoriesortierung aktivieren",
+    OPT_ENABLE_DESC = "Sortiert Gegenstände automatisch anhand zugeordneter Blizzard-Gegenstandskategorien, Rüstungsplätze und Ausrüstungssets in deine eigenen Taschengruppen.",
+    OPT_MATCH_MODE = "Wenn eine Gruppe auch eine Suche hat",
+    OPT_MATCH_MODE_DESC = "Legt fest, wie zugeordnete Blizzard-Regeln mit dem Suchfilter einer eigenen Gruppe zusammenwirken.",
+    OPT_MODE_OR = "Suche ODER Blizzard-Regel",
+    OPT_MODE_EMPTY_ONLY = "Nur wenn die Suche leer ist",
+    OPT_HOWTO_GROUP = "Verwendung",
+    OPT_HOWTO_TEXT = "Öffne Taschen > Kategorien und klicke in der Zeile einer eigenen Gruppe auf die Schaltfläche für Blizzard-Typen.",
+    BTN_NONE = "Blizzard-Typ",
+    BTN_COUNT = "%d Typen",
+    TIP_TITLE = "Blizzard-Kategorien",
+    TIP_DESC = "Klicken, um Blizzard-Gegenstandskategorien, Rüstungsplätze oder Ausrüstungssets zur automatischen Sortierung zuzuordnen.",
+    TIP_ATTACHED = "Zugeordnet:",
+    TIP_NONE = "Keine zugeordnet.",
+    MENU_CLEAR = "Zugeordnete Kategorien entfernen",
+    HDR_EQSETS = "Ausrüstungssets",
+    EQSET_ANY = "Beliebiges Ausrüstungsset",
+    HDR_ARMOR_SLOTS = "Rüstungsplätze",
+    HDR_ITEM_CLASSES = "Blizzard-Kategorien",
+    PREFIX_SLOT = "Platz",
+    PREFIX_SET = "Set",
+})

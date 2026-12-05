@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("enUS", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "Attach Blizzard item categories, armor slots, and equipment sets to your custom DaylightUI bag groups for automatic sorting.",
+    GROUP_GENERAL = "General",
+    OPT_ENABLE = "Enable Blizzard category sorting",
+    OPT_ENABLE_DESC = "Automatically sort items into your custom bag groups based on attached Blizzard item categories, armor slots, and equipment sets.",
+    OPT_MATCH_MODE = "When a group also has a search",
+    OPT_MATCH_MODE_DESC = "Choose how attached Blizzard rules interact with a custom group's search filter.",
+    OPT_MODE_OR = "Match search OR Blizzard rule",
+    OPT_MODE_EMPTY_ONLY = "Only when search is empty",
+    OPT_HOWTO_GROUP = "How to use",
+    OPT_HOWTO_TEXT = "Open Bags > Categories and click the Blizzard type button on any custom group row to attach Blizzard item categories, armor slots, or equipment sets.",
+    BTN_NONE = "Blizzard type",
+    BTN_COUNT = "%d types",
+    TIP_TITLE = "Blizzard categories",
+    TIP_DESC = "Click to attach Blizzard item categories, armor slots, or equipment sets for automatic sorting.",
+    TIP_ATTACHED = "Attached:",
+    TIP_NONE = "None attached.",
+    MENU_CLEAR = "Clear attached categories",
+    HDR_EQSETS = "Equipment Sets",
+    EQSET_ANY = "Any Equipment Set",
+    HDR_ARMOR_SLOTS = "Armor Slots",
+    HDR_ITEM_CLASSES = "Blizzard Categories",
+    PREFIX_SLOT = "Slot",
+    PREFIX_SET = "Set",
+})

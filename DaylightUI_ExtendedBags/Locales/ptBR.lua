@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("ptBR", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "Associe categorias de itens da Blizzard, espaços de armadura e conjuntos de equipamento aos seus grupos personalizados de bolsas do DaylightUI para organização automática.",
+    GROUP_GENERAL = "Geral",
+    OPT_ENABLE = "Ativar organização por categoria da Blizzard",
+    OPT_ENABLE_DESC = "Organiza itens automaticamente nos seus grupos personalizados com base em categorias da Blizzard, espaços de armadura e conjuntos de equipamento associados.",
+    OPT_MATCH_MODE = "Quando um grupo também tem busca",
+    OPT_MATCH_MODE_DESC = "Escolha como as regras da Blizzard associadas interagem com o filtro de busca de um grupo personalizado.",
+    OPT_MODE_OR = "Corresponder busca OU regra Blizzard",
+    OPT_MODE_EMPTY_ONLY = "Apenas quando a busca estiver vazia",
+    OPT_HOWTO_GROUP = "Como usar",
+    OPT_HOWTO_TEXT = "Abra Bolsas > Categorias e clique no botão Tipo Blizzard em qualquer linha de grupo personalizado.",
+    BTN_NONE = "Tipo Blizzard",
+    BTN_COUNT = "%d tipos",
+    TIP_TITLE = "Categorias da Blizzard",
+    TIP_DESC = "Clique para associar categorias de itens da Blizzard, espaços de armadura ou conjuntos de equipamento para organização automática.",
+    TIP_ATTACHED = "Associadas:",
+    TIP_NONE = "Nenhuma associada.",
+    MENU_CLEAR = "Limpar categorias associadas",
+    HDR_EQSETS = "Conjuntos de equipamento",
+    EQSET_ANY = "Qualquer conjunto de equipamento",
+    HDR_ARMOR_SLOTS = "Espaços de armadura",
+    HDR_ITEM_CLASSES = "Categorias da Blizzard",
+    PREFIX_SLOT = "Espaço",
+    PREFIX_SET = "Conjunto",
+})

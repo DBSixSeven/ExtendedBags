@@ -1,0 +1,28 @@
+local _, ns = ...
+
+ns.RegisterLocale("zhTW", {
+    PLUGIN_NAME = "Extended Bags",
+    PLUGIN_DESC = "將暴雪物品分類、護甲部位與裝備組合關聯到你的 DaylightUI 自訂背包分組，實現自動歸類。",
+    GROUP_GENERAL = "一般",
+    OPT_ENABLE = "啟用暴雪分類自動歸類",
+    OPT_ENABLE_DESC = "根據關聯的暴雪物品分類、護甲部位與裝備組合，自動將物品歸類到你的自訂背包分組。",
+    OPT_MATCH_MODE = "當分組同時設有搜尋條件時",
+    OPT_MATCH_MODE_DESC = "選擇關聯的暴雪規則如何與自訂分組的搜尋過濾條件配合使用。",
+    OPT_MODE_OR = "符合搜尋 或 暴雪規則",
+    OPT_MODE_EMPTY_ONLY = "僅在搜尋為空時生效",
+    OPT_HOWTO_GROUP = "使用方法",
+    OPT_HOWTO_TEXT = "打開 背包 > 分類，點擊任意自訂分組列上的「暴雪分類」按鈕即可關聯暴雪物品分類、護甲部位或裝備組合。",
+    BTN_NONE = "暴雪分類",
+    BTN_COUNT = "%d 個分類",
+    TIP_TITLE = "暴雪物品分類",
+    TIP_DESC = "點擊以關聯暴雪物品分類、護甲部位或裝備組合並啟用自動歸類。",
+    TIP_ATTACHED = "已關聯：",
+    TIP_NONE = "未關聯任何分類。",
+    MENU_CLEAR = "清除已關聯分類",
+    HDR_EQSETS = "裝備組合",
+    EQSET_ANY = "任意裝備組合",
+    HDR_ARMOR_SLOTS = "護甲部位",
+    HDR_ITEM_CLASSES = "暴雪分類",
+    PREFIX_SLOT = "部位",
+    PREFIX_SET = "組合",
+})

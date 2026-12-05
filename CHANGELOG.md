@@ -1,0 +1,30 @@
+# Changelog
+
+## [1.2.0] - 2026-12-05
+### Added
+- **Armor Slot categorization**: Attach specific armor/gear slots (Head, Neck, Shoulders, Back, Chest/Robe, Wrist, Hands, Waist, Legs, Feet, Finger, Trinket, Shield, Off-Hand, Shirt, Tabard) to any custom group.
+- **Equipment Set categorization**: Attach **Any Equipment Set** or individual saved Equipment Sets (`C_EquipmentSet` / legacy `GetEquipmentSetInfo` fallback) to any custom group, with automatic bag refresh on `EQUIPMENT_SETS_CHANGED`.
+- Organized the dropdown menu into clear sections (*Equipment Sets*, *Armor Slots*, and *Blizzard Categories*).
+
+### Fixed
+- Replaced the em-dash (`—`) in subclass display names with an ASCII hyphen (`-`) to avoid missing-glyph boxes.
+
+## [1.1.1] - 2026-11-20
+### Fixed
+- Replaced Unicode symbols (`▼`, `↳`, `•`) that rendered as missing-glyph boxes in WoW's font with clean ASCII equivalents (`v`, `-`, `[x]`).
+- Filtered out any item class or subclass whose localized name contains `"obsolete"` (such as `Generic(OBSOLETE)` and `Jewelry(OBSOLETE)`).
+- Kept the Blizzard category dropdown open and scrolled to the last toggled item when selecting categories so multiple categories can be attached in one pass without reopening the menu.
+
+## [1.1.0] - 2026-11-20
+### Added
+- Dynamically query both `Enum.ItemClass` and `GetItemSubClassInfo` (plus `Enum.Item*Subclass` tables when available) at runtime so the dropdown includes both top-level Blizzard item classes and their localized subcategories (e.g., *Consumable → Potion*, *Trade Goods → Herb*) for the active game client.
+- Widened the inline **Blizzard type** dropdown button (`150px`) and expanded the menu height to `20` visible rows for easier browsing.
+
+## [1.0.0] - 2026-11-20
+### Added
+- Initial release of **Extended Bags (DaylightUI Plugin)**.
+- Added a **Blizzard Category** dropdown button directly to each custom bag group row in **DaylightUI Options > Bags > Categories**.
+- Supports attaching one or multiple Blizzard item categories (`Enum.ItemClass` / `GetItemClassInfo`) to any custom group for automatic item sorting.
+- Added **Extended Bags** plugin settings page under **Plugins** in DaylightUI Options (enable/disable toggle and search-interaction mode: *Match search OR Blizzard category* vs *Only when search is empty*).
+- Automatic cleanup of attached Blizzard categories when a custom group is deleted.
+- Full localization support for all 11 official World of Warcraft client locales.

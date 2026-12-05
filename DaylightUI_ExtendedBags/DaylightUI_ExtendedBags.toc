@@ -1,0 +1,43 @@
+## Interface: 11509, 16001, 20506, 50504, 120107
+## Title: Extended Bags (DaylightUI Plugin)
+## Notes: Attach Blizzard item categories to your custom DaylightUI bag groups for automatic sorting.
+## Notes-deDE: Ordne benutzerdefinierten DaylightUI-Taschengruppen Blizzard-Gegenstandskategorien zur automatischen Sortierung zu.
+## Notes-esES: Asocia categorías de objetos de Blizzard a tus grupos personalizados de bolsas de DaylightUI para ordenarlos automáticamente.
+## Notes-esMX: Asocia categorías de objetos de Blizzard a tus grupos personalizados de bolsas de DaylightUI para ordenarlos automáticamente.
+## Notes-frFR: Associez des catégories d'objets Blizzard à vos groupes de sacs personnalisés DaylightUI pour un tri automatique.
+## Notes-itIT: Associa le categorie oggetti di Blizzard ai tuoi gruppi personalizzati delle borse di DaylightUI per l'ordinamento automatico.
+## Notes-koKR: 자동 정렬을 위해 DaylightUI 사용자 지정 가방 그룹에 블리자드 아이템 분류를 연결합니다.
+## Notes-ptBR: Associe categorias de itens da Blizzard aos seus grupos personalizados de bolsas do DaylightUI para organização automática.
+## Notes-ruRU: Привязывайте категории предметов Blizzard к пользовательским группам сумок DaylightUI для автоматической сортировки.
+## Notes-zhCN: 将暴雪物品分类关联到你的 DaylightUI 自定义背包分组，实现自动归类。
+## Notes-zhTW: 將暴雪物品分類關聯到你的 DaylightUI 自訂背包分組，實現自動歸類。
+## Author: Caradon Majore
+## Version: 1.2.0
+## IconTexture: Interface\AddOns\DaylightUI_ExtendedBags\Media\logo.png
+## Dependencies: DaylightUI, DaylightUI_Bags
+## Category-enUS: Bags & Inventory
+## Category-deDE: Taschen & Inventar
+## Category-esES: Bolsas e inventario
+## Category-esMX: Bolsas e inventario
+## Category-frFR: Sacs et inventaire
+## Category-itIT: Borse e inventario
+## Category-koKR: 가방 및 소지품
+## Category-ptBR: Bolsas e Inventário
+## Category-ruRU: Сумки и инвентарь
+## Category-zhCN: 背包与物品栏
+## Category-zhTW: 背包與物品欄
+
+Locales\LocaleCore.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+
+ExtendedBags.lua
