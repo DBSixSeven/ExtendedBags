@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-07
+### Changed
+- **DaylightUI Language Picker Integration**: `LocaleCore` now follows `DaylightUI.LOCALE` (and `DaylightUI.WithLanguage` / `DaylightUI.LANGUAGE_FILE` aliases) so changing your language inside DaylightUI's Home options applies to Extended Bags across all 7 languages DaylightUI supports (`enUS`, `deDE`, `esES`, `frFR`, `ruRU`, `koKR`, `zhCN`) as well as all 11 official WoW client locales.
+- Aligned Korean (`koKR`) terminology (`범주`, `장비 구성`) with DaylightUI's own Korean translations.
+- Updated `.toc` `Notes` descriptions across all 11 locales to include armor slots and equipment sets.
+
 ## [1.2.0] - 2026-12-05
 ### Added
 - **Armor Slot categorization**: Attach specific armor/gear slots (Head, Neck, Shoulders, Back, Chest/Robe, Wrist, Hands, Waist, Legs, Feet, Finger, Trinket, Shield, Off-Hand, Shirt, Tabard) to any custom group.

@@ -7,7 +7,7 @@
 - **Git**: Do not commit or push to remote unless explicitly asked by the user.
 
 ## 2. Versioning & `.toc` (`DaylightUI_ExtendedBags/DaylightUI_ExtendedBags.toc`)
-- **Version Format**: `MAJOR.MODERATE.MINOR` (currently `1.2.0`).
+- **Version Format**: `MAJOR.MODERATE.MINOR` (currently `1.2.1`).
   - Bump `MINOR` (`1.0.x`) for small fixes, UI adjustments, or minor cleanups.
   - Bump `MODERATE` (`1.x.0`) for new features or notable enhancements.
   - Bump `MAJOR` (`x.0.0`) only for major releases or breaking overhauls.
