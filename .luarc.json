@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.1",
+  "runtime.builtin": {
+    "bit": "enable",
+    "math": "enable",
+    "os": "disable",
+    "io": "disable",
+    "package": "disable"
+  },
+  "workspace.library": [
+    "types"
+  ],
+  "workspace.ignoreDir": [
+    "dist",
+    ".git"
+  ],
+  "workspace.checkThirdParty": false,
+  "diagnostics.disable": []
+}

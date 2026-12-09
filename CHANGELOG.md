@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.3.0] - 2026-12-09
+### Changed
+- **DaylightUI 1.27+ Plugin Compliance**:
+  - Renamed the addon folder and `.toc` from `DaylightUI_ExtendedBags` to `ExtendedBags` (`DaylightUI_` folder prefixes are now reserved for DaylightUI's own modules).
+  - Updated `ExtendedBags.toc` with `## Category: DaylightUI Plugins` and `## Group: ExtendedBags` so it files under the **DaylightUI Plugins** heading in the AddOns list across all client languages.
+  - Updated internal icon paths (`Interface\AddOns\ExtendedBags\Media\...`); DaylightUI profile settings and category assignments remain under `"ExtendedBags"` with no data loss.
+  - Note: If updating manually over v1.2.2 or earlier, delete the old `Interface\AddOns\DaylightUI_ExtendedBags` folder.
+
+## [1.2.2] - 2026-12-09
+### Changed
+- **Performance & Memory Optimization**:
+  - Replaced per-item string concatenation and rule scanning in `Categories.Assign` with a weak-keyed compiled rule index cache (`byClass`, nested `bySubClass`, `bySlot`, `bySetName`) and an early exit when no rules are attached.
+  - Avoided retaining unused locale tables in memory once `DaylightUI.WithLanguage` has resolved the active language.
+  - Localized Lua standard library and cross-client WoW API lookups at load time and bounded the parsed search cache.
+- **Cross-Client & Code-Quality Hardening**:
+  - Guarded `EQUIPMENT_SETS_CHANGED` registration with `pcall` and equipment-set API availability checks for Classic Era compatibility.
+  - Guarded `GameTooltip:Hide()` with `GameTooltip:IsOwned(btn)` and stored button/hook references in weak-keyed tables rather than writing fields onto DaylightUI's own frames/tables.
+  - Added workspace LuaLS configuration (`.luarc.json` and `types/daylightui.lua`) with full EmmyLua/LuaLS type annotations.
+
 ## [1.2.1] - 2026-12-07
 ### Changed
 - **DaylightUI Language Picker Integration**: `LocaleCore` now follows `DaylightUI.LOCALE` (and `DaylightUI.WithLanguage` / `DaylightUI.LANGUAGE_FILE` aliases) so changing your language inside DaylightUI's Home options applies to Extended Bags across all 7 languages DaylightUI supports (`enUS`, `deDE`, `esES`, `frFR`, `ruRU`, `koKR`, `zhCN`) as well as all 11 official WoW client locales.

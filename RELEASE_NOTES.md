@@ -1,8 +1,9 @@
-## v1.2.1
+## v1.3.0
 
-### New
-- **Follows DaylightUI Language Setting**: Extended Bags now uses the language you pick in DaylightUI's Home options across all 7 languages DaylightUI supports (`English`, `Deutsch`, `Español`, `Français`, `Русский`, `한국어`, `简体中文`), while keeping full support for all 11 WoW client languages.
+### Changed
+- **DaylightUI 1.27+ Compatibility**: Renamed the addon folder from `DaylightUI_ExtendedBags` to `ExtendedBags` and moved it under the **DaylightUI Plugins** heading in the AddOns list. Your existing saved rules and settings carry over automatically.
+  - *Manual install note:* If you update manually (without the CurseForge App), delete the old `DaylightUI_ExtendedBags` folder from `Interface\AddOns\`.
+- **Faster & Lighter**: Optimized bag category sorting for less lag when opening or updating bags, and reduced memory usage for unused languages.
 
 ### Fixed
-- Aligned Korean wording with DaylightUI's own Korean labels (`Categories` / `Equipment sets`).
-- Updated the addon descriptions in the in-game AddOns list across all 11 languages to mention armor slots and equipment sets.
+- Fixed a potential startup error on Classic Era clients without Equipment Sets.

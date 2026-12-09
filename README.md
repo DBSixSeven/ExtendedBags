@@ -13,5 +13,5 @@ A plugin for **DaylightUI** (`DaylightUI_Bags`) that extends your custom bag cat
 
 ## Installation
 1. Ensure **DaylightUI** and **DaylightUI_Bags** are installed and enabled.
-2. Copy the `DaylightUI_ExtendedBags` folder into `Interface\AddOns\`.
+2. Copy the `ExtendedBags` folder into `Interface\AddOns\` (if upgrading from v1.2.2 or earlier, remove the old `DaylightUI_ExtendedBags` folder).
 3. In-game, open `/dui` -> **Bags** -> **Categories**, create a custom group, and click the **Blizzard type** button on its row to attach Blizzard item categories, armor slots, or equipment sets.

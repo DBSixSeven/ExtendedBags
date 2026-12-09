@@ -1,12 +1,49 @@
+---@type string, ExtendedBagsNS
 local _, ns = ...
 local L = ns.L
+
+local type = type
+local pairs = pairs
+local ipairs = ipairs
+local next = next
+local pcall = pcall
+local tonumber = tonumber
+local setmetatable = setmetatable
+local math_floor = math.floor
+local string_find = string.find
+local string_format = string.format
+local string_gmatch = string.gmatch
+local string_lower = string.lower
+local string_match = string.match
+local string_sub = string.sub
+local table_concat = table.concat
+local table_sort = table.sort
+
+local _G = _G
+local C_Item = C_Item
+local C_EquipmentSet = C_EquipmentSet
+local C_Timer = C_Timer
+local CreateFrame = CreateFrame
+local Enum = Enum
+local GameTooltip = GameTooltip
+
+---@diagnostic disable-next-line: deprecated
+local GetItemClassInfo = (C_Item and type(C_Item.GetItemClassInfo) == "function" and C_Item.GetItemClassInfo) or _G.GetItemClassInfo
+---@diagnostic disable-next-line: deprecated
+local GetItemSubClassInfo = (C_Item and type(C_Item.GetItemSubClassInfo) == "function" and C_Item.GetItemSubClassInfo) or _G.GetItemSubClassInfo
+local GetEquipmentSetIDs = C_EquipmentSet and type(C_EquipmentSet.GetEquipmentSetIDs) == "function" and C_EquipmentSet.GetEquipmentSetIDs or nil
+local GetEquipmentSetInfoByID = C_EquipmentSet and type(C_EquipmentSet.GetEquipmentSetInfo) == "function" and C_EquipmentSet.GetEquipmentSetInfo or nil
+---@diagnostic disable-next-line: deprecated
+local GetNumEquipmentSets = type(_G.GetNumEquipmentSets) == "function" and _G.GetNumEquipmentSets or nil
+---@diagnostic disable-next-line: deprecated
+local GetEquipmentSetInfoByIndex = type(_G.GetEquipmentSetInfo) == "function" and _G.GetEquipmentSetInfo or nil
 
 if type(DaylightUI) ~= "table" or type(DaylightUI.RegisterPlugin) ~= "function" then return end
 
 DaylightUI:RegisterPlugin("ExtendedBags", {
-    addon = "DaylightUI_ExtendedBags",
+    addon = "ExtendedBags",
     needs = { 1, 7 },
-    icon = "Interface\\AddOns\\DaylightUI_ExtendedBags\\Media\\icon.png",
+    icon = "Interface\\AddOns\\ExtendedBags\\Media\\icon.png",
     color = "66cc99",
     short = L.PLUGIN_NAME,
 })
@@ -16,6 +53,27 @@ if type(API) ~= "table" or type(API.For) ~= "function" then return end
 
 local my = API.For("ExtendedBags")
 if not my then return end
+
+---@class ExtendedBagsCatButton: Button
+---@field label FontString
+---@field arrow FontString
+
+---@class ExtendedBagsLine: Frame
+---@field key? string
+---@field search? Frame
+
+---@class ExtendedBagsGroupList
+---@field type string
+---@field label string
+---@field build fun(row: Frame)
+---@field update fun(row: Frame)
+
+---@class ExtendedBagsCompiledRules
+---@field byClass? table<number, boolean>
+---@field bySubClass? table<number, table<number, boolean>>
+---@field bySlot? table<string, boolean>
+---@field anySet? boolean
+---@field bySetName? table<string, boolean>
 
 local SKIP_CLASSES = {
     [10] = true, -- CurrencyTokenObsolete
@@ -39,121 +97,6 @@ local SUBCLASS_ENUMS = {
     [19] = "ItemProfessionSubclass",
 }
 
-local function getItemClassInfo(classID)
-    if C_Item and type(C_Item.GetItemClassInfo) == "function" then
-        local ok, name = pcall(C_Item.GetItemClassInfo, classID)
-        if ok and type(name) == "string" and name ~= "" then return name end
-    end
-    if type(_G.GetItemClassInfo) == "function" then
-        local ok, name = pcall(_G.GetItemClassInfo, classID)
-        if ok and type(name) == "string" and name ~= "" then return name end
-    end
-    return nil
-end
-
-local function getItemSubClassInfo(classID, subClassID)
-    if C_Item and type(C_Item.GetItemSubClassInfo) == "function" then
-        local ok, name, hidden = pcall(C_Item.GetItemSubClassInfo, classID, subClassID)
-        if ok and type(name) == "string" and name ~= "" and hidden ~= true then return name end
-    end
-    if type(_G.GetItemSubClassInfo) == "function" then
-        local ok, name, hidden = pcall(_G.GetItemSubClassInfo, classID, subClassID)
-        if ok and type(name) == "string" and name ~= "" and hidden ~= true then return name end
-    end
-    return nil
-end
-
-local function isObsolete(name, enumName)
-    if type(enumName) == "string" and string.find(string.lower(enumName), "obsolete", 1, true) then
-        return true
-    end
-    if type(name) == "string" and string.find(string.lower(name), "obsolete", 1, true) then
-        return true
-    end
-    return false
-end
-
-local cachedEntries
-local cachedByKey
-local function getBlizzardCategories()
-    if cachedEntries then return cachedEntries, cachedByKey end
-    local seenClass, classes = {}, {}
-    local function addClass(id, enumName)
-        if type(id) ~= "number" or id < 0 or SKIP_CLASSES[id] or seenClass[id] then return end
-        local name = getItemClassInfo(id)
-        if name and not isObsolete(name, enumName) then
-            seenClass[id] = true
-            classes[#classes + 1] = { id = id, name = name }
-        end
-    end
-
-    if type(Enum) == "table" and type(Enum.ItemClass) == "table" then
-        for enumName, id in pairs(Enum.ItemClass) do
-            addClass(id, enumName)
-        end
-    else
-        for id = 0, 25 do addClass(id) end
-    end
-
-    table.sort(classes, function(a, b)
-        if a.name ~= b.name then return a.name < b.name end
-        return a.id < b.id
-    end)
-
-    local entries, byKey = {}, {}
-    for _, c in ipairs(classes) do
-        local classEntry = { key = c.id, classID = c.id, name = c.name, label = c.name }
-        entries[#entries + 1] = classEntry
-        byKey[c.id] = classEntry
-
-        local seenSub, subs = {}, {}
-        local function addSub(subID, enumName)
-            if type(subID) ~= "number" or subID < 0 or seenSub[subID] then return end
-            local subName = getItemSubClassInfo(c.id, subID)
-            if subName and subName ~= c.name and not isObsolete(subName, enumName) then
-                seenSub[subID] = true
-                subs[#subs + 1] = { subID = subID, name = subName }
-            end
-        end
-
-        local enumKey = SUBCLASS_ENUMS[c.id]
-        local subEnum = enumKey and type(Enum) == "table" and Enum[enumKey]
-        if type(subEnum) == "table" then
-            for enumName, subID in pairs(subEnum) do
-                addSub(subID, enumName)
-            end
-        else
-            for subID = 0, 25 do
-                addSub(subID)
-            end
-        end
-
-        table.sort(subs, function(a, b)
-            if a.name ~= b.name then return a.name < b.name end
-            return a.subID < b.subID
-        end)
-
-        for _, s in ipairs(subs) do
-            local key = c.id .. ":" .. s.subID
-            local fullName = c.name .. " - " .. s.name
-            local subEntry = {
-                key = key,
-                classID = c.id,
-                subClassID = s.subID,
-                name = fullName,
-                subName = s.name,
-                label = "  - " .. s.name,
-            }
-            entries[#entries + 1] = subEntry
-            byKey[key] = subEntry
-        end
-    end
-
-    cachedEntries = entries
-    cachedByKey = byKey
-    return cachedEntries, cachedByKey
-end
-
 local ARMOR_SLOT_TOKENS = {
     "INVTYPE_HEAD",
     "INVTYPE_NECK",
@@ -173,18 +116,127 @@ local ARMOR_SLOT_TOKENS = {
     "INVTYPE_TABARD",
 }
 
+local PARSED_CACHE_MAX = 128
+
+---@param classID number
+---@return string?
+local function getItemClassName(classID)
+    if type(GetItemClassInfo) ~= "function" then return nil end
+    local ok, name = pcall(GetItemClassInfo, classID)
+    if ok and type(name) == "string" and name ~= "" then return name end
+    return nil
+end
+
+---@param classID number
+---@param subClassID number
+---@return string?
+local function getItemSubClassName(classID, subClassID)
+    if type(GetItemSubClassInfo) ~= "function" then return nil end
+    local ok, name, hidden = pcall(GetItemSubClassInfo, classID, subClassID)
+    if ok and type(name) == "string" and name ~= "" and hidden ~= true then return name end
+    return nil
+end
+
+---@param name? string
+---@param enumName? string
+---@return boolean
+local function isObsolete(name, enumName)
+    if type(enumName) == "string" and string_find(string_lower(enumName), "obsolete", 1, true) then
+        return true
+    end
+    if type(name) == "string" and string_find(string_lower(name), "obsolete", 1, true) then
+        return true
+    end
+    return false
+end
+
+local cachedEntries
+local function getBlizzardCategories()
+    if cachedEntries then return cachedEntries end
+
+    local seenClass, classes = {}, {}
+    local function addClass(id, enumName)
+        if type(id) ~= "number" or id < 0 or SKIP_CLASSES[id] or seenClass[id] then return end
+        local name = getItemClassName(id)
+        if name and not isObsolete(name, enumName) then
+            seenClass[id] = true
+            classes[#classes + 1] = { id = id, name = name }
+        end
+    end
+
+    if type(Enum) == "table" and type(Enum.ItemClass) == "table" then
+        for enumName, id in pairs(Enum.ItemClass) do
+            addClass(id, enumName)
+        end
+    else
+        for id = 0, 25 do
+            addClass(id)
+        end
+    end
+
+    table_sort(classes, function(a, b)
+        if a.name ~= b.name then return a.name < b.name end
+        return a.id < b.id
+    end)
+
+    local entries = {}
+    for _, c in ipairs(classes) do
+        entries[#entries + 1] = { key = c.id, classID = c.id, name = c.name, label = c.name }
+
+        local seenSub, subs = {}, {}
+        local function addSub(subID, enumName)
+            if type(subID) ~= "number" or subID < 0 or seenSub[subID] then return end
+            local subName = getItemSubClassName(c.id, subID)
+            if subName and subName ~= c.name and not isObsolete(subName, enumName) then
+                seenSub[subID] = true
+                subs[#subs + 1] = { subID = subID, name = subName }
+            end
+        end
+
+        local enumKey = SUBCLASS_ENUMS[c.id]
+        local subEnum = enumKey and type(Enum) == "table" and Enum[enumKey]
+        if type(subEnum) == "table" then
+            for enumName, subID in pairs(subEnum) do
+                addSub(subID, enumName)
+            end
+        else
+            for subID = 0, 25 do
+                addSub(subID)
+            end
+        end
+
+        table_sort(subs, function(a, b)
+            if a.name ~= b.name then return a.name < b.name end
+            return a.subID < b.subID
+        end)
+
+        for _, s in ipairs(subs) do
+            entries[#entries + 1] = {
+                key = c.id .. ":" .. s.subID,
+                classID = c.id,
+                subClassID = s.subID,
+                name = c.name .. " - " .. s.name,
+                label = "  - " .. s.name,
+            }
+        end
+    end
+
+    cachedEntries = entries
+    return cachedEntries
+end
+
 local cachedSlots
 local function getArmorSlots()
     if cachedSlots then return cachedSlots end
     local list = {}
+    local prefix = L.PREFIX_SLOT .. ": "
     for _, token in ipairs(ARMOR_SLOT_TOKENS) do
         local locName = _G[token]
         if type(locName) == "string" and locName ~= "" then
             list[#list + 1] = {
                 key = "slot:" .. token,
-                token = token,
                 name = locName,
-                displayName = L.PREFIX_SLOT .. ": " .. locName,
+                displayName = prefix .. locName,
                 label = "  - " .. locName,
             }
         end
@@ -193,6 +245,11 @@ local function getArmorSlots()
     return cachedSlots
 end
 
+ns.OnLocaleUpdated = function()
+    cachedSlots = nil
+end
+
+---@return string[]
 local function getEquipmentSets()
     local seen, sets = {}, {}
     local function addSet(name)
@@ -202,49 +259,136 @@ local function getEquipmentSets()
         end
     end
 
-    if C_EquipmentSet and type(C_EquipmentSet.GetEquipmentSetIDs) == "function" and type(C_EquipmentSet.GetEquipmentSetInfo) == "function" then
-        local ok, ids = pcall(C_EquipmentSet.GetEquipmentSetIDs)
+    if GetEquipmentSetIDs and GetEquipmentSetInfoByID then
+        local ok, ids = pcall(GetEquipmentSetIDs)
         if ok and type(ids) == "table" then
             for _, setID in ipairs(ids) do
-                local okInfo, name = pcall(C_EquipmentSet.GetEquipmentSetInfo, setID)
+                local okInfo, name = pcall(GetEquipmentSetInfoByID, setID)
                 if okInfo then addSet(name) end
             end
         end
-    elseif type(_G.GetNumEquipmentSets) == "function" and type(_G.GetEquipmentSetInfo) == "function" then
-        local okN, num = pcall(_G.GetNumEquipmentSets)
+    elseif GetNumEquipmentSets and GetEquipmentSetInfoByIndex then
+        local okN, num = pcall(GetNumEquipmentSets)
         if okN and type(num) == "number" then
             for i = 1, num do
-                local okInfo, name = pcall(_G.GetEquipmentSetInfo, i)
+                local okInfo, name = pcall(GetEquipmentSetInfoByIndex, i)
                 if okInfo then addSet(name) end
             end
         end
     end
 
-    table.sort(sets)
+    table_sort(sets)
     return sets
 end
 
+-- Weak-keyed compiled index per rule table so Cat.Assign never allocates strings on hot paths.
+---@type table<table, ExtendedBagsCompiledRules>
+local compiledRules = setmetatable({}, { __mode = "k" })
+
+---@param attached table
+---@return ExtendedBagsCompiledRules
+local function compileAttached(attached)
+    local compiled = {}
+    for k, enabled in pairs(attached) do
+        if enabled == true then
+            local kt = type(k)
+            if kt == "number" then
+                local byClass = compiled.byClass
+                if not byClass then
+                    byClass = {}
+                    compiled.byClass = byClass
+                end
+                byClass[k] = true
+            elseif kt == "string" then
+                if k == "eqset:*" then
+                    compiled.anySet = true
+                elseif string_sub(k, 1, 6) == "eqset:" then
+                    local setName = string_sub(k, 7)
+                    if setName ~= "" then
+                        local bySetName = compiled.bySetName
+                        if not bySetName then
+                            bySetName = {}
+                            compiled.bySetName = bySetName
+                        end
+                        bySetName[setName] = true
+                    end
+                elseif string_sub(k, 1, 5) == "slot:" then
+                    local slotTok = string_sub(k, 6)
+                    if slotTok ~= "" then
+                        local bySlot = compiled.bySlot
+                        if not bySlot then
+                            bySlot = {}
+                            compiled.bySlot = bySlot
+                        end
+                        bySlot[slotTok] = true
+                        if slotTok == "INVTYPE_CHEST" then
+                            bySlot["INVTYPE_ROBE"] = true
+                        end
+                    end
+                else
+                    local cStr, sStr = string_match(k, "^(%d+):(%d+)$")
+                    local cID = cStr and tonumber(cStr)
+                    local sID = sStr and tonumber(sStr)
+                    if cID and sID then
+                        local bySubClass = compiled.bySubClass
+                        if not bySubClass then
+                            bySubClass = {}
+                            compiled.bySubClass = bySubClass
+                        end
+                        local subMap = bySubClass[cID]
+                        if not subMap then
+                            subMap = {}
+                            bySubClass[cID] = subMap
+                        end
+                        subMap[sID] = true
+                    end
+                end
+            end
+        end
+    end
+    compiledRules[attached] = compiled
+    return compiled
+end
+
+---@param attached? table
+---@param f DaylightUIBagItemFacts
+---@return boolean
 local function matchesAttached(attached, f)
     if type(attached) ~= "table" then return false end
-    if f.classID ~= nil then
-        if attached[f.classID] == true then return true end
-        if f.subClassID ~= nil and attached[f.classID .. ":" .. f.subClassID] == true then return true end
+    local compiled = compiledRules[attached] or compileAttached(attached)
+
+    local classID = f.classID
+    if classID ~= nil then
+        local byClass = compiled.byClass
+        if byClass and byClass[classID] then return true end
+        local bySubClass = compiled.bySubClass
+        local subClassID = f.subClassID
+        if bySubClass and subClassID ~= nil then
+            local subMap = bySubClass[classID]
+            if subMap and subMap[subClassID] then return true end
+        end
     end
-    if type(f.equipLoc) == "string" and f.equipLoc ~= "" then
-        local slotLoc = (f.equipLoc == "INVTYPE_ROBE") and "INVTYPE_CHEST" or f.equipLoc
-        if attached["slot:" .. slotLoc] == true then return true end
+
+    local bySlot = compiled.bySlot
+    local equipLoc = f.equipLoc
+    if bySlot and type(equipLoc) == "string" and equipLoc ~= "" and bySlot[equipLoc] then
+        return true
     end
+
     if f.inSet == true then
-        if attached["eqset:*"] == true then return true end
-        if type(f.setNames) == "string" then
-            for part in string.gmatch(f.setNames, "[^,]+") do
-                local setName = string.match(part, "^%s*(.-)%s*$")
-                if setName and setName ~= "" and attached["eqset:" .. setName] == true then
+        if compiled.anySet then return true end
+        local bySetName = compiled.bySetName
+        local setNames = f.setNames
+        if bySetName and type(setNames) == "string" then
+            for part in string_gmatch(setNames, "[^,]+") do
+                local setName = string_match(part, "^%s*(.-)%s*$")
+                if setName and setName ~= "" and bySetName[setName] then
                     return true
                 end
             end
         end
     end
+
     return false
 end
 
@@ -263,10 +407,13 @@ local function getAssignments()
     return type(tbl) == "table" and tbl or {}
 end
 
+---@param key? string
+---@return string[]
 local function getAttachedList(key)
-    local attached = getAssignments()[key]
+    local attached = key and getAssignments()[key]
     if type(attached) ~= "table" then return {} end
     local names = {}
+    local setPrefix = L.PREFIX_SET .. ": "
 
     if attached["eqset:*"] == true then
         names[#names + 1] = L.EQSET_ANY
@@ -276,18 +423,18 @@ local function getAttachedList(key)
         local sKey = "eqset:" .. setName
         if attached[sKey] == true then
             seenSets[sKey] = true
-            names[#names + 1] = L.PREFIX_SET .. ": " .. setName
+            names[#names + 1] = setPrefix .. setName
         end
     end
     local missingSets = {}
     for k, v in pairs(attached) do
-        if v == true and type(k) == "string" and string.sub(k, 1, 6) == "eqset:" and k ~= "eqset:*" and not seenSets[k] then
-            missingSets[#missingSets + 1] = string.sub(k, 7)
+        if v == true and type(k) == "string" and string_sub(k, 1, 6) == "eqset:" and k ~= "eqset:*" and not seenSets[k] then
+            missingSets[#missingSets + 1] = string_sub(k, 7)
         end
     end
-    table.sort(missingSets)
+    table_sort(missingSets)
     for _, setName in ipairs(missingSets) do
-        names[#names + 1] = L.PREFIX_SET .. ": " .. setName
+        names[#names + 1] = setPrefix .. setName
     end
 
     for _, slot in ipairs(getArmorSlots()) do
@@ -296,8 +443,7 @@ local function getAttachedList(key)
         end
     end
 
-    local entries = getBlizzardCategories()
-    for _, entry in ipairs(entries) do
+    for _, entry in ipairs(getBlizzardCategories()) do
         if attached[entry.key] == true then
             names[#names + 1] = entry.name
         end
@@ -309,47 +455,63 @@ local function accentHex()
     if type(API.Accent) == "function" then
         local r, g, b = API.Accent()
         if type(r) == "number" and type(g) == "number" and type(b) == "number" then
-            return string.format("|cff%02x%02x%02x", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5))
+            return string_format("|cff%02x%02x%02x", math_floor(r * 255 + 0.5), math_floor(g * 255 + 0.5), math_floor(b * 255 + 0.5))
         end
     end
     return "|cff66cc99"
 end
 
 local parsedCache = {}
+local parsedCacheCount = 0
+
+---@param Search DaylightUIBagsSearch
+---@param text? string
+---@return (fun(f: DaylightUIBagItemFacts): boolean)?
 local function parsedSearch(Search, text)
     if type(Search) ~= "table" or type(Search.Parse) ~= "function" then return nil end
     if type(text) ~= "string" or text == "" then return nil end
     local m = parsedCache[text]
     if m == nil then
+        if parsedCacheCount >= PARSED_CACHE_MAX then
+            parsedCache = {}
+            parsedCacheCount = 0
+        end
         m = Search.Parse(text) or false
         parsedCache[text] = m
+        parsedCacheCount = parsedCacheCount + 1
     end
     return m or nil
 end
 
+---@type table<ExtendedBagsLine, ExtendedBagsCatButton>
+local lineButtons = setmetatable({}, { __mode = "k" })
+
+---@param line ExtendedBagsLine
 local function updateLineButton(line)
-    local btn = line and line.ebCatBtn
+    local btn = lineButtons[line]
     if not btn then return end
+    local c = API.Colors and API.Colors()
+    if c and c.LABEL then
+        btn.arrow:SetTextColor(c.LABEL[1], c.LABEL[2], c.LABEL[3])
+    end
+
     local names = getAttachedList(line.key)
     if #names == 0 then
         btn.label:SetText(L.BTN_NONE)
-        local c = API.Colors and API.Colors()
         if c and c.LABEL then
             btn.label:SetTextColor(c.LABEL[1], c.LABEL[2], c.LABEL[3])
         else
             btn.label:SetTextColor(0.68, 0.68, 0.68)
         end
-    elseif #names == 1 then
-        btn.label:SetText(names[1])
-        local r, g, b = API.Accent()
-        btn.label:SetTextColor(r or 0.4, g or 0.8, b or 0.6)
     else
-        btn.label:SetText(string.format(L.BTN_COUNT, #names))
+        btn.label:SetText(#names == 1 and names[1] or string_format(L.BTN_COUNT, #names))
         local r, g, b = API.Accent()
         btn.label:SetTextColor(r or 0.4, g or 0.8, b or 0.6)
     end
 end
 
+---@param btn ExtendedBagsCatButton
+---@param line ExtendedBagsLine
 local function showButtonTooltip(btn, line)
     if not GameTooltip then return end
     GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
@@ -359,13 +521,16 @@ local function showButtonTooltip(btn, line)
     local names = getAttachedList(line.key)
     GameTooltip:AddLine(" ")
     if #names > 0 then
-        GameTooltip:AddLine(L.TIP_ATTACHED .. " " .. table.concat(names, ", "), 0.4, 0.85, 0.6, true)
+        GameTooltip:AddLine(L.TIP_ATTACHED .. " " .. table_concat(names, ", "), 0.4, 0.85, 0.6, true)
     else
         GameTooltip:AddLine(L.TIP_NONE, 0.6, 0.6, 0.6)
     end
     GameTooltip:Show()
 end
 
+---@param btn ExtendedBagsCatButton
+---@param line ExtendedBagsLine
+---@param focusKey? any
 local function openCategoryMenu(btn, line, focusKey)
     local key = line.key
     if not key then return end
@@ -400,11 +565,11 @@ local function openCategoryMenu(btn, line, focusKey)
     end
     local missingSets = {}
     for k, v in pairs(attached) do
-        if v == true and type(k) == "string" and string.sub(k, 1, 6) == "eqset:" and k ~= "eqset:*" and not seenSets[k] then
-            missingSets[#missingSets + 1] = string.sub(k, 7)
+        if v == true and type(k) == "string" and string_sub(k, 1, 6) == "eqset:" and k ~= "eqset:*" and not seenSets[k] then
+            missingSets[#missingSets + 1] = string_sub(k, 7)
         end
     end
-    table.sort(missingSets)
+    table_sort(missingSets)
     for _, setName in ipairs(missingSets) do
         addRuleRow("eqset:" .. setName, "  - " .. setName)
     end
@@ -425,7 +590,7 @@ local function openCategoryMenu(btn, line, focusKey)
     end
 
     API.Menu(btn, keys, values, focusKey, function(picked)
-        if type(picked) == "string" and string.sub(picked, 1, 6) == "__hdr_" then
+        if type(picked) == "string" and string_sub(picked, 1, 6) == "__hdr_" then
             if btn:IsVisible() then
                 C_Timer.After(0, function()
                     if btn:IsVisible() and line.key == key then
@@ -435,18 +600,26 @@ local function openCategoryMenu(btn, line, focusKey)
             end
             return
         end
+
         local map = getAssignments()
+        local currentTbl = map[key]
         if picked == "clear" then
+            if currentTbl then compiledRules[currentTbl] = nil end
             map[key] = nil
         elseif picked ~= nil then
-            if type(map[key]) ~= "table" then map[key] = {} end
-            if map[key][picked] then
-                map[key][picked] = nil
-                if not next(map[key]) then map[key] = nil end
+            if type(currentTbl) ~= "table" then
+                currentTbl = {}
+                map[key] = currentTbl
+            end
+            compiledRules[currentTbl] = nil
+            if currentTbl[picked] then
+                currentTbl[picked] = nil
+                if not next(currentTbl) then map[key] = nil end
             else
-                map[key][picked] = true
+                currentTbl[picked] = true
             end
         end
+
         updateLineButton(line)
         if type(API.RefreshBags) == "function" then
             API.RefreshBags()
@@ -461,13 +634,18 @@ local function openCategoryMenu(btn, line, focusKey)
     end, nil, { rows = 20 })
 end
 
+---@param line ExtendedBagsLine
+---@return ExtendedBagsCatButton
 local function ensureLineButton(line)
-    if line.ebCatBtn then return end
+    local existing = lineButtons[line]
+    if existing then return existing end
+
     if line.search and type(line.search.SetWidth) == "function" then
         line.search:SetWidth(95)
     end
 
-    local btn = CreateFrame("Button", nil, line)
+    ---@type ExtendedBagsCatButton
+    local btn = CreateFrame("Button", nil, line) --[[@as ExtendedBagsCatButton]]
     btn:SetHeight(22)
     btn:SetWidth(150)
     if line.search then
@@ -497,12 +675,15 @@ local function ensureLineButton(line)
     btn:SetScript("OnClick", function() openCategoryMenu(btn, line) end)
     btn:SetScript("OnEnter", function() showButtonTooltip(btn, line) end)
     btn:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
+        if GameTooltip and GameTooltip:IsOwned(btn) then GameTooltip:Hide() end
     end)
 
-    line.ebCatBtn = btn
+    lineButtons[line] = btn
+    return btn
 end
 
+---@param bagsMod? DaylightUIModule
+---@return ExtendedBagsGroupList?
 local function findGroupList(bagsMod)
     local opts = bagsMod and bagsMod.options
     if type(opts) ~= "table" or type(opts.pages) ~= "table" then return nil end
@@ -511,7 +692,7 @@ local function findGroupList(bagsMod)
             for _, grp in ipairs(page.groups) do
                 for _, item in ipairs(grp.items or {}) do
                     if item.type == "custom" and type(item.build) == "function" and type(item.update) == "function" and item.label == "Groups" then
-                        return item
+                        return item --[[@as ExtendedBagsGroupList]]
                     end
                 end
             end
@@ -520,30 +701,46 @@ local function findGroupList(bagsMod)
     return nil
 end
 
+---@type table<ExtendedBagsGroupList, boolean>
+local hookedGroupLists = setmetatable({}, { __mode = "k" })
+
 local hookedBags = false
 local function hookBagsModule()
     if hookedBags then return end
     local bagsMod = DaylightUI.GetModule and DaylightUI:GetModule("Bags")
     local bagsNS = bagsMod and bagsMod.ns
+    ---@type DaylightUIBagsCategories?
     local Cat = bagsNS and bagsNS.Categories
+    ---@type DaylightUIBagsSearch?
     local Search = bagsNS and bagsNS.Search
     if not Cat or not Search then return end
     hookedBags = true
 
     my.Wrap(Cat, "Assign", function(original, f, section, noRecent)
-        if API.GetSetting("ExtendedBags", "enabled") ~= true then
+        if section == "keyring" or type(f) ~= "table" then
             return original(f, section, noRecent)
         end
-        if section == "keyring" then
+
+        local db = getModuleDB()
+        local enabled = db and (db.enabled == true) or (not db and API.GetSetting("ExtendedBags", "enabled") == true)
+        if not enabled then
             return original(f, section, noRecent)
         end
+
+        local assignments = db and db.assignments
+        if type(assignments) ~= "table" then
+            assignments = getAssignments()
+        end
+        if not next(assignments) then
+            return original(f, section, noRecent)
+        end
+
         local pinned = Cat.PinOf(f.itemID)
         if pinned and Cat.Get(pinned) then
             return original(f, section, noRecent)
         end
 
-        local matchMode = API.GetSetting("ExtendedBags", "matchMode") or "or"
-        local assignments = getAssignments()
+        local matchMode = (db and db.matchMode) or API.GetSetting("ExtendedBags", "matchMode") or "or"
         for _, g in ipairs(Cat.Custom()) do
             local hasSearch = type(g.search) == "string" and g.search ~= ""
             local searchMatch = hasSearch and parsedSearch(Search, g.search)
@@ -562,24 +759,26 @@ local function hookBagsModule()
 
     my.Hook(Cat, "DeleteCustom", function(key)
         local assignments = getAssignments()
-        if assignments[key] ~= nil then
+        local tbl = assignments[key]
+        if tbl ~= nil then
+            if type(tbl) == "table" then compiledRules[tbl] = nil end
             assignments[key] = nil
         end
     end)
 
     local groupList = findGroupList(bagsMod)
-    if groupList and not groupList.ebHooked then
-        groupList.ebHooked = true
+    if groupList and not hookedGroupLists[groupList] then
+        hookedGroupLists[groupList] = true
         local origUpdate = groupList.update
         groupList.update = function(row)
             origUpdate(row)
             if type(row.lines) ~= "table" then return end
             for _, line in ipairs(row.lines) do
                 if line:IsShown() then
-                    ensureLineButton(line)
+                    local btn = ensureLineButton(line)
                     local g = line.key and Cat.Get(line.key)
-                    local isCustom = g and g.custom == true
-                    line.ebCatBtn:SetShown(isCustom)
+                    local isCustom = g and g.custom == true or false
+                    btn:SetShown(isCustom)
                     if isCustom then
                         updateLineButton(line)
                     end
@@ -598,8 +797,10 @@ end)
 my.On("StyleChanged", function()
     local bagsMod = DaylightUI.GetModule and DaylightUI:GetModule("Bags")
     local groupList = findGroupList(bagsMod)
-    if groupList and groupList.ebHooked and type(DaylightUI.OptionsPanel) == "table" and DaylightUI.OptionsPanel.IsShown and DaylightUI.OptionsPanel.IsShown() then
-        DaylightUI.OptionsPanel.Refresh()
+    if groupList and hookedGroupLists[groupList] and type(DaylightUI.OptionsPanel) == "table" and DaylightUI.OptionsPanel.IsShown and DaylightUI.OptionsPanel.IsShown() then
+        if type(DaylightUI.OptionsPanel.Refresh) == "function" then
+            DaylightUI.OptionsPanel.Refresh()
+        end
     end
 end)
 
@@ -661,10 +862,14 @@ DaylightUI:RegisterModule("ExtendedBags", {
 
 my.On("Login", hookBagsModule)
 
-local setEvents = CreateFrame("Frame")
-setEvents:RegisterEvent("EQUIPMENT_SETS_CHANGED")
-setEvents:SetScript("OnEvent", function()
-    if type(API.RefreshBags) == "function" then
-        API.RefreshBags()
+if GetEquipmentSetIDs or GetNumEquipmentSets then
+    local setEvents = CreateFrame("Frame")
+    local ok = pcall(setEvents.RegisterEvent, setEvents, "EQUIPMENT_SETS_CHANGED")
+    if ok then
+        setEvents:SetScript("OnEvent", function()
+            if type(API.RefreshBags) == "function" then
+                API.RefreshBags()
+            end
+        end)
     end
-end)
+end
