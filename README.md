@@ -6,7 +6,7 @@ Extend Daylight UI's built-in bag grouping by pairing your custom categories wit
 
 ***
 
-### **✨ Features**
+### **Features**
 
 *   **Blizzard Category Mapping**: Connect any custom category you create in Daylight UI to native Blizzard item classes and subclasses via a clean dropdown menu.
 *   **Automatic Sorting**: Items are automatically routed into your designated categories without needing manual item-by-item assignment or complex rules.
@@ -16,7 +16,7 @@ Extend Daylight UI's built-in bag grouping by pairing your custom categories wit
 
 ***
 
-### **📦 Requirements**
+### **Requirements**
 
 *   **<span><a href="https://www.curseforge.com/wow/addons/daylightui" rel="nofollow">DaylightUI</a></span>** (Required dependency)
 *   **World of Warcraft: Forever**
