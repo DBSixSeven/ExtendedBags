@@ -1,17 +1,22 @@
-# Extended Bags (DaylightUI Plugin)
+# **Extended Bags (DaylightUI Plugin)**
 
-A plugin for **DaylightUI** (`DaylightUI_Bags`) that extends your custom bag categories with a multi-select dropdown for **Blizzard Item Categories & Subclasses**, **Armor Slots**, and **Saved Equipment Sets**, enabling automatic item sorting directly into your own bag groups.
+**Smart automatic sorting for your Daylight UI bag categories.**
 
-## Features
-- **Inline Dropdown in Bags > Categories**: Every custom group row in **DaylightUI Options > Bags > Categories** gets a **Blizzard type** dropdown button right next to its search box.
-- **Blizzard Item Classes & Subclasses**: Dynamically queries `Enum.ItemClass`, `GetItemClassInfo`, and `GetItemSubClassInfo` (filtering out obsolete/hidden classes) so you can attach whole categories (e.g. *Armor*, *Consumable*) or specific subcategories (e.g. *Consumable - Potion*, *Trade Goods - Herb*).
-- **Armor Slot Categorization**: Attach specific gear slots (*Head*, *Neck*, *Shoulders*, *Back*, *Chest/Robe*, *Wrist*, *Hands*, *Waist*, *Legs*, *Feet*, *Finger*, *Trinket*, *Shield*, *Off-Hand*, *Shirt*, *Tabard*).
-- **Equipment Set Categorization**: Attach **Any Equipment Set** or individual saved Equipment Sets (`C_EquipmentSet` with legacy fallback), with automatic bag refresh when sets change (`EQUIPMENT_SETS_CHANGED`).
-- **Multi-Select Dropdown**: Click multiple rules in one pass without the menu closing; clear all rules for a group in one click.
-- **Profile-Synced & Configurable**: Settings live in your DaylightUI profile under **Plugins > Extended Bags**, including an enable/disable toggle and search interaction mode (*Match search OR Blizzard rule* vs *Only when search is empty*).
-- **DaylightUI Style & Full Localization**: Custom DaylightUI-styled icons (`Media\icon.png`, `Media\logo.png`) and full localization across all 11 official WoW client locales (`enUS`, `deDE`, `esES`, `esMX`, `frFR`, `itIT`, `koKR`, `ptBR`, `ruRU`, `zhCN`, `zhTW`).
+Extend Daylight UI's built-in bag grouping by pairing your custom categories with Blizzard's native item classifications. Easily map any custom bag category to standard item classes and subclasses (Consumables, Trade Goods, Quest Items, Armor, Weapons, and more) with a single dropdown selection.
 
-## Installation
-1. Ensure **DaylightUI** and **DaylightUI_Bags** are installed and enabled.
-2. Copy the `ExtendedBags` folder into `Interface\AddOns\` (if upgrading from v1.2.2 or earlier, remove the old `DaylightUI_ExtendedBags` folder).
-3. In-game, open `/dui` -> **Bags** -> **Categories**, create a custom group, and click the **Blizzard type** button on its row to attach Blizzard item categories, armor slots, or equipment sets.
+***
+
+### **✨ Features**
+
+*   **Blizzard Category Mapping**: Connect any custom category you create in Daylight UI to native Blizzard item classes and subclasses via a clean dropdown menu.
+*   **Automatic Sorting**: Items are automatically routed into your designated categories without needing manual item-by-item assignment or complex rules.
+*   **Native Daylight UI Integration**: Built directly into Daylight UI's options window (`/dui`) under Bags settings—looks, feels, and animates seamlessly with the rest of your interface.
+*   **Profile Compatible**: Category mappings and sorting rules persist across your Daylight UI profiles and characters.
+*   **Lightweight & Conflict-Free**: Works seamlessly alongside Daylight UI's default filters, manual pins, and search bars.
+
+***
+
+### **📦 Requirements**
+
+*   **<span><a href="https://www.curseforge.com/wow/addons/daylightui" rel="nofollow">DaylightUI</a></span>** (Required dependency)
+*   **World of Warcraft: Forever**
