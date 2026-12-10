@@ -15,6 +15,9 @@
 ## Notes-zhTW: 將暴雪物品分類、護甲部位與裝備組合關聯到你的 DaylightUI 自訂背包分組，實現自動歸類。
 ## Author: Caradon Majore
 ## Version: 1.3.0
+## X-Website: https://github.com/DBSixSeven/ExtendedBags
+## X-Curse-Project-ID: 1800914
+## X-Wago-ID: EGPa93N1
 ## IconTexture: Interface\AddOns\ExtendedBags\Media\logo.png
 ## Dependencies: DaylightUI, DaylightUI_Bags
 

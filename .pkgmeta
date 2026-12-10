@@ -1,0 +1,20 @@
+package-as: ExtendedBags
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+move-folders:
+  ExtendedBags/ExtendedBags: ExtendedBags
+
+ignore:
+  - dist
+  - types
+  - .github
+  - .gitignore
+  - .luarc.json
+  - .pkgmeta
+  - AGENTS.md
+  - README.md
+  - RELEASE_NOTES.md
+  - sync.ps1
