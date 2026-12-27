@@ -17,7 +17,7 @@
 ## Version: 1.4.1
 ## X-Website: https://github.com/DBSixSeven/ExtendedBags
 ## X-Curse-Project-ID: 1800914
-## X-Wago-ID: EGPa93N1
+## X-Wago-ID: QKyq8YK7
 ## IconTexture: Interface\AddOns\ExtendedBags\Media\logo.png
 ## Dependencies: DaylightUI, DaylightUI_Bags
 
