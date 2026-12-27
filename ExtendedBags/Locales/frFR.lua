@@ -25,4 +25,9 @@ ns.RegisterLocale("frFR", {
     HDR_ITEM_CLASSES = "Catégories Blizzard",
     PREFIX_SLOT = "Emplacement",
     PREFIX_SET = "Ensemble",
+    GROUP_EXPANSIONS = "Extensions",
+    OPT_EXPAC = "Catégoriser par extension",
+    OPT_EXPAC_DESC = "Regroupe les objets du sac par extension (plus récentes en premier). Les objets épinglés, groupes personnalisés, Récent, Pierre de foyer, Ensembles d'équipement, Objets de quête et Camelote conservent leurs groupes.",
+    OPT_EXPAC_CATS = "Utiliser les catégories par extension",
+    OPT_EXPAC_CATS_DESC = "Divise chaque extension en groupes distincts par catégorie d'objet (par exemple, The War Within - Artisanat).",
 })

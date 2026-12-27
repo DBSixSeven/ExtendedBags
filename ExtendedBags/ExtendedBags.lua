@@ -28,6 +28,8 @@ local Enum = Enum
 local GameTooltip = GameTooltip
 
 ---@diagnostic disable-next-line: deprecated
+local GetItemInfo = (C_Item and type(C_Item.GetItemInfo) == "function" and C_Item.GetItemInfo) or _G.GetItemInfo
+---@diagnostic disable-next-line: deprecated
 local GetItemClassInfo = (C_Item and type(C_Item.GetItemClassInfo) == "function" and C_Item.GetItemClassInfo) or _G.GetItemClassInfo
 ---@diagnostic disable-next-line: deprecated
 local GetItemSubClassInfo = (C_Item and type(C_Item.GetItemSubClassInfo) == "function" and C_Item.GetItemSubClassInfo) or _G.GetItemSubClassInfo
@@ -94,7 +96,10 @@ local SUBCLASS_ENUMS = {
     [11] = "ItemQuiverSubclass",
     [15] = "ItemMiscellaneousSubclass",
     [16] = "ItemGlyphSubclass",
+    [17] = "ItemBattlepetSubclass",
+    [18] = "ItemWoWTokenSubclass",
     [19] = "ItemProfessionSubclass",
+    [20] = "ItemHousingSubclass",
 }
 
 local ARMOR_SLOT_TOKENS = {
@@ -117,6 +122,115 @@ local ARMOR_SLOT_TOKENS = {
 }
 
 local PARSED_CACHE_MAX = 128
+local EXPAC_CACHE_MAX = 1024
+local MAX_EXPANSION = (type(_G.GetExpansionLevel) == "function" and tonumber(_G.GetExpansionLevel())) or 0
+local HAS_EXPANSIONS = MAX_EXPANSION > 0
+
+local EXPAC_SKIP_GROUPS = {
+    recent = true,
+    hearthstone = true,
+    sets = true,
+    quest = true,
+    junk = true,
+    key = true,
+    keyring = true,
+    empty = true,
+}
+
+local function returnFalse()
+    return false
+end
+
+local itemExpacCache = {}
+local itemExpacCacheCount = 0
+
+---@param f DaylightUIBagItemFacts
+---@return number?
+local function getItemExpansion(f)
+    if type(GetItemInfo) ~= "function" then return nil end
+    local itemID = f.itemID
+    local ref = f.link or itemID
+    if not ref then return nil end
+    if itemID ~= nil then
+        local cached = itemExpacCache[itemID]
+        if cached ~= nil then
+            return cached ~= false and cached or nil
+        end
+    end
+    local ok, _, _, _, _, _, _, _, _, _, _, _, _, _, _, expacID = pcall(GetItemInfo, ref)
+    if not ok then return nil end
+    if type(expacID) == "number" then
+        if itemID ~= nil then
+            if itemExpacCacheCount >= EXPAC_CACHE_MAX then
+                itemExpacCache = {}
+                itemExpacCacheCount = 0
+            end
+            itemExpacCache[itemID] = expacID
+            itemExpacCacheCount = itemExpacCacheCount + 1
+        end
+        return expacID
+    end
+    return nil
+end
+
+local registeredExpacGroups = {}
+local registeredExpacMode = nil
+
+---@param shortKey string
+---@param label string
+local function ensureExpacGroup(shortKey, label)
+    if registeredExpacGroups[shortKey] then return end
+    if type(my.AddBagGroup) ~= "function" then return end
+    registeredExpacGroups[shortKey] = true
+    -- Matching is handled inside Cat.Assign after Recent/Sets/Quest/Junk/Keys.
+    my.AddBagGroup(shortKey, { label = label, match = returnFalse })
+end
+
+local function clearExpacGroups()
+    if type(my.RemoveBagGroup) ~= "function" then
+        registeredExpacGroups = {}
+        registeredExpacMode = nil
+        return
+    end
+    for shortKey in pairs(registeredExpacGroups) do
+        registeredExpacGroups[shortKey] = nil
+        my.RemoveBagGroup(shortKey)
+    end
+    registeredExpacMode = nil
+end
+
+local function syncExpansionGroups()
+    if not HAS_EXPANSIONS then
+        clearExpacGroups()
+        return
+    end
+    local db = nil
+    local mod = DaylightUI.GetModule and DaylightUI:GetModule("ExtendedBags")
+    if mod then db = mod.db end
+    local enabled = db and (db.enabled == true) or (not db and API.GetSetting("ExtendedBags", "enabled") == true)
+    local byExpac = db and (db.categorizeByExpansion == true) or (not db and API.GetSetting("ExtendedBags", "categorizeByExpansion") == true)
+    local withCats = db and (db.categoriesInExpansion == true) or (not db and API.GetSetting("ExtendedBags", "categoriesInExpansion") == true)
+
+    if not enabled or not byExpac then
+        clearExpacGroups()
+        return
+    end
+
+    local desiredMode = withCats and "cats" or "flat"
+    if registeredExpacMode ~= desiredMode then
+        clearExpacGroups()
+        registeredExpacMode = desiredMode
+    end
+
+    if desiredMode == "flat" then
+        for id = MAX_EXPANSION, 0, -1 do
+            local expacName = _G["EXPANSION_NAME" .. id]
+            if type(expacName) == "string" and expacName ~= "" then
+                ensureExpacGroup("expac_" .. id, expacName)
+            end
+        end
+    end
+end
 
 ---@param classID number
 ---@return string?
@@ -137,17 +251,34 @@ local function getItemSubClassName(classID, subClassID)
     return nil
 end
 
+local IGNORED_PATTERNS = {
+    "obsolete",
+    "reserved",
+    "unused",
+    "deprecated",
+    "placeholder",
+    "do not use",
+    "nyi",
+}
+
+---@param text? string
+---@return boolean
+local function hasIgnoredPattern(text)
+    if type(text) ~= "string" then return false end
+    local lower = string_lower(text)
+    for i = 1, #IGNORED_PATTERNS do
+        if string_find(lower, IGNORED_PATTERNS[i], 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
 ---@param name? string
 ---@param enumName? string
 ---@return boolean
-local function isObsolete(name, enumName)
-    if type(enumName) == "string" and string_find(string_lower(enumName), "obsolete", 1, true) then
-        return true
-    end
-    if type(name) == "string" and string_find(string_lower(name), "obsolete", 1, true) then
-        return true
-    end
-    return false
+local function isIgnoredCategory(name, enumName)
+    return hasIgnoredPattern(enumName) or hasIgnoredPattern(name)
 end
 
 local cachedEntries
@@ -158,7 +289,7 @@ local function getBlizzardCategories()
     local function addClass(id, enumName)
         if type(id) ~= "number" or id < 0 or SKIP_CLASSES[id] or seenClass[id] then return end
         local name = getItemClassName(id)
-        if name and not isObsolete(name, enumName) then
+        if name and not isIgnoredCategory(name, enumName) then
             seenClass[id] = true
             classes[#classes + 1] = { id = id, name = name }
         end
@@ -183,12 +314,13 @@ local function getBlizzardCategories()
     for _, c in ipairs(classes) do
         entries[#entries + 1] = { key = c.id, classID = c.id, name = c.name, label = c.name }
 
-        local seenSub, subs = {}, {}
+        local seenSub, seenSubName, subs = {}, {}, {}
         local function addSub(subID, enumName)
             if type(subID) ~= "number" or subID < 0 or seenSub[subID] then return end
             local subName = getItemSubClassName(c.id, subID)
-            if subName and subName ~= c.name and not isObsolete(subName, enumName) then
+            if subName and subName ~= c.name and not isIgnoredCategory(subName, enumName) and not seenSubName[subName] then
                 seenSub[subID] = true
+                seenSubName[subName] = true
                 subs[#subs + 1] = { subID = subID, name = subName }
             end
         end
@@ -731,30 +863,59 @@ local function hookBagsModule()
         if type(assignments) ~= "table" then
             assignments = getAssignments()
         end
-        if not next(assignments) then
-            return original(f, section, noRecent)
-        end
 
         local pinned = Cat.PinOf(f.itemID)
         if pinned and Cat.Get(pinned) then
             return original(f, section, noRecent)
         end
 
-        local matchMode = (db and db.matchMode) or API.GetSetting("ExtendedBags", "matchMode") or "or"
-        for _, g in ipairs(Cat.Custom()) do
-            local hasSearch = type(g.search) == "string" and g.search ~= ""
-            local searchMatch = hasSearch and parsedSearch(Search, g.search)
-            if searchMatch and searchMatch(f) then
-                return g.key
-            end
-            if not hasSearch or matchMode == "or" then
-                if matchesAttached(assignments[g.key], f) then
-                    return g.key
+        local matchedKey
+        if next(assignments) then
+            local matchMode = (db and db.matchMode) or API.GetSetting("ExtendedBags", "matchMode") or "or"
+            for _, g in ipairs(Cat.Custom()) do
+                local hasSearch = type(g.search) == "string" and g.search ~= ""
+                local searchMatch = hasSearch and parsedSearch(Search, g.search)
+                if searchMatch and searchMatch(f) then
+                    matchedKey = g.key
+                    break
+                end
+                if not hasSearch or matchMode == "or" then
+                    if matchesAttached(assignments[g.key], f) then
+                        matchedKey = g.key
+                        break
+                    end
                 end
             end
         end
 
-        return original(f, section, noRecent)
+        local result = matchedKey or original(f, section, noRecent)
+
+        if HAS_EXPANSIONS and result and not EXPAC_SKIP_GROUPS[result] and not string_find(result, ":", 1, true) then
+            local byExpac = db and (db.categorizeByExpansion == true) or (not db and API.GetSetting("ExtendedBags", "categorizeByExpansion") == true)
+            if byExpac then
+                local withCats = db and (db.categoriesInExpansion == true) or (not db and API.GetSetting("ExtendedBags", "categoriesInExpansion") == true)
+                local catInfo = Cat.Get(result)
+                local isCustom = matchedKey ~= nil or (catInfo ~= nil and catInfo.custom == true)
+                if withCats or not isCustom then
+                    local expacID = getItemExpansion(f)
+                    local expacName = expacID ~= nil and _G["EXPANSION_NAME" .. expacID] or nil
+                    if type(expacName) == "string" and expacName ~= "" then
+                        if withCats then
+                            local shortKey = "expac_" .. expacID .. "_" .. result
+                            local catName = (catInfo and catInfo.name) or (Cat.BY_KEY and Cat.BY_KEY[result] and Cat.BY_KEY[result].name) or result
+                            ensureExpacGroup(shortKey, expacName .. " - " .. catName)
+                            return "ExtendedBags:" .. shortKey
+                        else
+                            local shortKey = "expac_" .. expacID
+                            ensureExpacGroup(shortKey, expacName)
+                            return "ExtendedBags:" .. shortKey
+                        end
+                    end
+                end
+            end
+        end
+
+        return result
     end)
 
     my.Hook(Cat, "DeleteCustom", function(key)
@@ -789,8 +950,11 @@ local function hookBagsModule()
 end
 
 my.On("SettingChanged", function(scope)
-    if scope == "ExtendedBags" and type(API.RefreshBags) == "function" then
-        API.RefreshBags()
+    if scope == "ExtendedBags" then
+        syncExpansionGroups()
+        if type(API.RefreshBags) == "function" then
+            API.RefreshBags()
+        end
     end
 end)
 
@@ -810,6 +974,8 @@ DaylightUI:RegisterModule("ExtendedBags", {
     defaults = {
         enabled = true,
         matchMode = "or",
+        categorizeByExpansion = false,
+        categoriesInExpansion = false,
         assignments = {},
     },
     options = {
@@ -843,6 +1009,26 @@ DaylightUI:RegisterModule("ExtendedBags", {
                         },
                     },
                     {
+                        label = L.GROUP_EXPANSIONS,
+                        hidden = function() return not HAS_EXPANSIONS end,
+                        items = {
+                            {
+                                type = "toggle",
+                                key = "categorizeByExpansion",
+                                label = L.OPT_EXPAC,
+                                desc = L.OPT_EXPAC_DESC,
+                                disabled = function(get) return get("enabled") ~= true end,
+                            },
+                            {
+                                type = "toggle",
+                                key = "categoriesInExpansion",
+                                label = L.OPT_EXPAC_CATS,
+                                desc = L.OPT_EXPAC_CATS_DESC,
+                                disabled = function(get) return get("enabled") ~= true or get("categorizeByExpansion") ~= true end,
+                            },
+                        },
+                    },
+                    {
                         label = L.OPT_HOWTO_GROUP,
                         items = {
                             {
@@ -857,6 +1043,7 @@ DaylightUI:RegisterModule("ExtendedBags", {
     },
     OnEnable = function()
         hookBagsModule()
+        syncExpansionGroups()
     end,
 })
 

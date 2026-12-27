@@ -38,6 +38,7 @@
 ---@class DaylightUIModuleOptionGroup
 ---@field label string
 ---@field desc? string
+---@field hidden? fun(): boolean
 ---@field items DaylightUIModuleOptionItem[]
 
 ---@class DaylightUIModuleOptionPage
@@ -65,6 +66,8 @@
 ---@field On fun(event: string, fn: fun(...: any)): table
 ---@field Wrap fun(tbl: table, name: string, fn: fun(original: function, ...: any): ...: any): table
 ---@field Hook fun(tbl: table, name: string, after: fun(...: any)): table
+---@field AddBagGroup fun(key: string, spec: { label: string, match: fun(item: DaylightUIBagItemFacts): boolean })
+---@field RemoveBagGroup fun(key: string)
 
 ---@class DaylightUIAPI
 ---@field For fun(pluginName: string): DaylightUIPluginHandle?
@@ -149,6 +152,11 @@ DaylightUI = {}
 ---@field HDR_ITEM_CLASSES string
 ---@field PREFIX_SLOT string
 ---@field PREFIX_SET string
+---@field GROUP_EXPANSIONS string
+---@field OPT_EXPAC string
+---@field OPT_EXPAC_DESC string
+---@field OPT_EXPAC_CATS string
+---@field OPT_EXPAC_CATS_DESC string
 
 ---@class ExtendedBagsNS
 ---@field L ExtendedBagsLocale

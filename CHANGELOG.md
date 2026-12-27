@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.4.1] - 2026-12-27
+### Fixed
+- **Custom Groups in Expansion Mode**: When **Categorize by expansion** and **Use categories in expansion** are both enabled, your custom groups (such as *Alchemy*) are now split by expansion using their display name (e.g., *Midnight - Alchemy*, *The War Within - Alchemy*) instead of bypassing expansion grouping or showing internal keys like `custom1`.
+- When **Categorize by expansion** is enabled without **Use categories in expansion**, custom groups stay intact in their own group.
+
+## [1.4.0] - 2026-12-27
+### Added
+- **Categorize by Expansion** (Retail): Added a **Categorize by expansion** toggle under **Plugins > Extended Bags** to automatically group bag items by expansion (*Midnight*, *The War Within*, *Dragonflight*, etc., newest first). Pinned items, custom groups, Recent, Hearthstone, Equipment sets, Quest items, and Junk keep their own groups.
+- **Use Categories in Expansion** (Retail): Added a second toggle to split each expansion into separate item-category groups (for example, *The War Within - Trade Goods*, *Dragonflight - Consumables*). Groups are created dynamically as items are seen to keep **Bags > Categories** clean.
+- Both toggles are hidden automatically on single-expansion clients such as WoW: Forever.
+
+## [1.3.1] - 2026-12-27
+### Fixed
+- **Retail Blizzard Categories Cleanup**:
+  - Filtered out `"Reserved"`, `"Unused"`, `"Deprecated"`, `"Placeholder"`, `"Do Not Use"`, and `"NYI"` entries from the Blizzard Categories dropdown (alongside `"Obsolete"`).
+  - Added Retail subclass enum mappings (`ItemBattlepetSubclass`, `ItemWoWTokenSubclass`, `ItemHousingSubclass`) and deduplicated subclasses by localized name so entries stay clean and properly grouped.
+
 ## [1.3.0] - 2026-12-09
 ### Changed
 - **DaylightUI 1.27+ Plugin Compliance**:

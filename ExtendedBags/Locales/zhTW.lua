@@ -25,4 +25,9 @@ ns.RegisterLocale("zhTW", {
     HDR_ITEM_CLASSES = "暴雪分類",
     PREFIX_SLOT = "部位",
     PREFIX_SET = "組合",
+    GROUP_EXPANSIONS = "資料片",
+    OPT_EXPAC = "依資料片分類",
+    OPT_EXPAC_DESC = "依物品所屬資料片分組（最新優先）。固定物品、自訂分組、最近、爐石、裝備組合、任務物品和垃圾維持各自原分組。",
+    OPT_EXPAC_CATS = "在資料片內使用分類",
+    OPT_EXPAC_CATS_DESC = "將每個資料片再依物品分類拆分為獨立分組（例如：The War Within - 商品）。",
 })

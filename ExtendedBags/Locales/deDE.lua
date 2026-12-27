@@ -25,4 +25,9 @@ ns.RegisterLocale("deDE", {
     HDR_ITEM_CLASSES = "Blizzard-Kategorien",
     PREFIX_SLOT = "Platz",
     PREFIX_SET = "Set",
+    GROUP_EXPANSIONS = "Erweiterungen",
+    OPT_EXPAC = "Nach Erweiterung kategorisieren",
+    OPT_EXPAC_DESC = "Gruppiert Taschengegenstände nach ihrer Erweiterung (neueste zuerst). Angeheftete Gegenstände, eigene Gruppen, Neu, Ruhestein, Ausrüstungssets, Questgegenstände und Plunder behalten ihre eigenen Gruppen.",
+    OPT_EXPAC_CATS = "Kategorien innerhalb der Erweiterung nutzen",
+    OPT_EXPAC_CATS_DESC = "Unterteilt jede Erweiterung in eigene Gruppen nach Gegenstandskategorie (z. B. The War Within - Handwerkswaren).",
 })

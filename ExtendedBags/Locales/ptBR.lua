@@ -25,4 +25,9 @@ ns.RegisterLocale("ptBR", {
     HDR_ITEM_CLASSES = "Categorias da Blizzard",
     PREFIX_SLOT = "Espaço",
     PREFIX_SET = "Conjunto",
+    GROUP_EXPANSIONS = "Expansões",
+    OPT_EXPAC = "Categorizar por expansão",
+    OPT_EXPAC_DESC = "Agrupa itens das bolsas por expansão (mais recentes primeiro). Itens fixados, grupos personalizados, Recentes, Pedra de Regresso, Conjuntos de equipamento, Missão e Lixo mantêm seus grupos.",
+    OPT_EXPAC_CATS = "Usar categorias por expansão",
+    OPT_EXPAC_CATS_DESC = "Divide cada expansão em grupos separados por categoria de item (por exemplo, The War Within - Mercadorias).",
 })

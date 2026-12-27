@@ -25,4 +25,9 @@ ns.RegisterLocale("esES", {
     HDR_ITEM_CLASSES = "Categorías de Blizzard",
     PREFIX_SLOT = "Ranura",
     PREFIX_SET = "Conjunto",
+    GROUP_EXPANSIONS = "Expansiones",
+    OPT_EXPAC = "Categorizar por expansión",
+    OPT_EXPAC_DESC = "Agrupa los objetos de las bolsas por expansión (más recientes primero). Los objetos fijados, grupos personalizados, Recientes, Piedra de hogar, Conjuntos de equipo, Misión y Chatarra conservan sus grupos.",
+    OPT_EXPAC_CATS = "Usar categorías por expansión",
+    OPT_EXPAC_CATS_DESC = "Divide cada expansión en grupos separados por categoría de objeto (por ejemplo, The War Within - Objetos comerciales).",
 })

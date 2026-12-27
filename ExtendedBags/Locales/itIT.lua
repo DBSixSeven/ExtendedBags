@@ -25,4 +25,9 @@ ns.RegisterLocale("itIT", {
     HDR_ITEM_CLASSES = "Categorie Blizzard",
     PREFIX_SLOT = "Slot",
     PREFIX_SET = "Set",
+    GROUP_EXPANSIONS = "Espansioni",
+    OPT_EXPAC = "Categorizza per espansione",
+    OPT_EXPAC_DESC = "Raggruppa gli oggetti delle borse per espansione (più recenti prima). Oggetti fissati, gruppi personalizzati, Recenti, Pietra del ritorno, Set equipaggiamento, Oggetti di missione e Cianfrusaglie mantengono i loro gruppi.",
+    OPT_EXPAC_CATS = "Usa categorie per espansione",
+    OPT_EXPAC_CATS_DESC = "Divide ogni espansione in gruppi separati per categoria oggetto (ad esempio, The War Within - Beni commerciali).",
 })

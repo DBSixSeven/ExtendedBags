@@ -25,4 +25,9 @@ ns.RegisterLocale("koKR", {
     HDR_ITEM_CLASSES = "블리자드 분류",
     PREFIX_SLOT = "부위",
     PREFIX_SET = "구성",
+    GROUP_EXPANSIONS = "확장팩",
+    OPT_EXPAC = "확장팩별 분류",
+    OPT_EXPAC_DESC = "가방 아이템을 확장팩별로 묶습니다(최신순). 고정 아이템, 사용자 지정 그룹, 최근, 귀환석, 장비 구성, 퀘스트 아이템, 잡동사니는 기존 그룹을 유지합니다.",
+    OPT_EXPAC_CATS = "확장팩 내 카테고리 사용",
+    OPT_EXPAC_CATS_DESC = "각 확장팩을 아이템 카테고리별 그룹으로 나눕니다(예: The War Within - 직업용품).",
 })

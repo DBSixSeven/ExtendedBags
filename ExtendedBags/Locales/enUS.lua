@@ -25,4 +25,9 @@ ns.RegisterLocale("enUS", {
     HDR_ITEM_CLASSES = "Blizzard Categories",
     PREFIX_SLOT = "Slot",
     PREFIX_SET = "Set",
+    GROUP_EXPANSIONS = "Expansions",
+    OPT_EXPAC = "Categorize by expansion",
+    OPT_EXPAC_DESC = "Group bag items by their expansion (newest first). Pinned items, custom groups, Recent, Hearthstone, Equipment sets, Quest items, and Junk keep their own groups.",
+    OPT_EXPAC_CATS = "Use categories in expansion",
+    OPT_EXPAC_CATS_DESC = "Split each expansion into separate groups by item category (for example, The War Within - Trade Goods).",
 })
